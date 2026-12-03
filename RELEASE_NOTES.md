@@ -13,6 +13,7 @@
 ### 🎨 Studio Grafico AI per le tue promozioni
 - **Volantino completo da una tua frase**: descrivi con parole tue l'offerta (nuova collezione, saldi del weekend, ribassi lampo) e l'intelligenza artificiale prepara titoli, sigillo prezzo/sconto, stile, colori, foto di sfondo su misura e didascalia WhatsApp pronta.
 - **Scarica o stampa subito**: esporta l'immagine HD per Storie, Post social e WhatsApp, oppure stampa la locandina A4 da cassa e vetrina con logo e QR catalogo.
+- **⚡ Lampi Taaaac inclusi ogni mese**: hai 12 Lampi mensili inclusi per creare sfondi fotografici AI (i ritocchi a testi e colori sono sempre illimitati e gratuiti) e puoi richiedere una ricarica extra con un clic.
 
 ---
 

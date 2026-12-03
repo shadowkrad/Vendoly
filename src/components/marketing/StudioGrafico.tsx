@@ -23,6 +23,15 @@ interface Attivita {
   coloreSecondario: string;
 }
 
+interface StatoLampi {
+  mensiliInclusi: number;
+  mensiliUsati: number;
+  mensiliRestanti: number;
+  extraDisponibili: number;
+  totaleDisponibili: number;
+  illimitato: boolean;
+}
+
 type FormatoId = "STORIA" | "POST" | "VOLANTINO";
 type StileId = "GLASS" | "MODERN" | "SPLIT";
 type AccentoId = "ORO" | "SMERALDO" | "RUBINO" | "ZAFFIRO" | "ROSA";
@@ -163,6 +172,13 @@ export default function StudioGrafico({ settore, presets }: { settore: string; p
   const [vistaMockup, setVistaMockup] = useState(false);
   const [mostraRifinitura, setMostraRifinitura] = useState(true);
   const [stato, setStato] = useState<{ tipo: "ok" | "err" | "carico"; testo: string } | null>(null);
+  const [lampi, setLampi] = useState<StatoLampi | null>(null);
+  const [isAmbienteDemo, setIsAmbienteDemo] = useState(false);
+  const [mostraRicarica, setMostraRicarica] = useState(false);
+  const [pacchettoRicarica, setPacchettoRicarica] = useState<12 | 25 | 50>(25);
+  const [notaRicarica, setNotaRicarica] = useState("");
+  const [invioRicarica, setInvioRicarica] = useState(false);
+  const [esitoRicarica, setEsitoRicarica] = useState<{ ok: boolean; testo: string } | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   useEffect(() => {
@@ -175,6 +191,16 @@ export default function StudioGrafico({ settore, presets }: { settore: string; p
         }
       })
       .catch(() => setStato({ tipo: "err", testo: "Non riesco a leggere i dati dell'attività" }));
+
+    fetch("/api/marketing/creative-credits", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.ok) {
+          setIsAmbienteDemo(Boolean(d.isDemo));
+          if (d.lampi) setLampi(d.lampi);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const f = FORMATI[formato];
@@ -240,6 +266,10 @@ export default function StudioGrafico({ settore, presets }: { settore: string; p
       });
       const d = await r.json();
 
+      if (d?.isDemo !== undefined) setIsAmbienteDemo(Boolean(d.isDemo));
+      if (d?.lampi) setLampi(d.lampi);
+      if (d?.code === "LAMPI_ESAURITI") setMostraRicarica(true);
+
       if (d?.ok) {
         if (d.proposta && modalita !== "SOLO_SFONDO") {
           applicaProposta(d.proposta);
@@ -255,7 +285,7 @@ export default function StudioGrafico({ settore, presets }: { settore: string; p
             testo:
               modalita === "SOLO_TESTI"
                 ? "Testi, stile e didascalia aggiornati dall'AI!"
-                : `Volantino creato su misura! Sfondi AI rimasti oggi: ${d.restanti ?? "?"}`,
+                : `Volantino creato su misura! Lampi Taaaac disponibili: ${d.restanti ?? "?"}`,
           });
         }
         return;
@@ -270,6 +300,29 @@ export default function StudioGrafico({ settore, presets }: { settore: string; p
       });
     } catch {
       setStato({ tipo: "err", testo: "Collegamento non riuscito, riprova tra poco." });
+    }
+  }
+
+  async function richiediRicaricaLampi() {
+    setInvioRicarica(true);
+    setEsitoRicarica(null);
+    try {
+      const r = await fetch("/api/marketing/creative-credits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pacchetto: pacchettoRicarica, nota: notaRicarica }),
+      });
+      const d = await r.json();
+      if (r.ok && d?.ok) {
+        setEsitoRicarica({ ok: true, testo: d.message || "Richiesta inviata a Taaaac!" });
+        setNotaRicarica("");
+      } else {
+        setEsitoRicarica({ ok: false, testo: d?.message || "Impossibile inviare la richiesta ora." });
+      }
+    } catch {
+      setEsitoRicarica({ ok: false, testo: "Errore di collegamento, riprova tra poco." });
+    } finally {
+      setInvioRicarica(false);
     }
   }
 
@@ -789,6 +842,110 @@ export default function StudioGrafico({ settore, presets }: { settore: string; p
 
         {/* COLONNA DESTRA: PROMPT AI + RIFINITURA + EXPORT */}
         <div className="space-y-4 bg-white text-slate-900 border border-slate-200/90 rounded-3xl p-5 shadow-xs">
+          {/* BARRA CREDITO: ⚡ LAMPI TAAAAC */}
+          {isAmbienteDemo ? (
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs">
+              <span className="font-bold text-amber-900 flex items-center gap-1.5">
+                <span>🧪</span> Ambiente Demo Pubblico
+              </span>
+              <span className="text-[11px] font-semibold text-amber-800">Foto AI riservata ai clienti</span>
+            </div>
+          ) : lampi ? (
+            <div
+              className={`rounded-2xl border p-3 space-y-2 ${
+                !lampi.illimitato && lampi.totaleDisponibili <= 0
+                  ? "bg-rose-50/80 border-rose-200"
+                  : "bg-slate-50/90 border-slate-200/90"
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-base">⚡</span>
+                  <div>
+                    <p className="text-xs font-black text-slate-900">
+                      {lampi.illimitato
+                        ? "Lampi Taaaac Illimitati"
+                        : `${lampi.totaleDisponibili} Lampi Taaaac disponibili`}
+                    </p>
+                    {!lampi.illimitato && (
+                      <p className="text-[11px] text-slate-500">
+                        {lampi.mensiliRestanti}/{lampi.mensiliInclusi} inclusi questo mese
+                        {lampi.extraDisponibili > 0 ? ` · +${lampi.extraDisponibili} da ricarica` : ""}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                {!lampi.illimitato && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMostraRicarica((v) => !v);
+                      setEsitoRicarica(null);
+                    }}
+                    className={`px-2.5 py-1 rounded-xl text-[11px] font-black transition cursor-pointer ${
+                      lampi.totaleDisponibili <= 0
+                        ? "bg-rose-600 hover:bg-rose-700 text-white shadow-xs"
+                        : "bg-indigo-100 hover:bg-indigo-200 text-indigo-800"
+                    }`}
+                  >
+                    {mostraRicarica ? "Chiudi" : "⚡ Ricarica"}
+                  </button>
+                )}
+              </div>
+
+              {(mostraRicarica || (!lampi.illimitato && lampi.totaleDisponibili <= 0)) && !lampi.illimitato && (
+                <div className="pt-2 border-t border-slate-200/80 space-y-2.5">
+                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                    {lampi.totaleDisponibili <= 0
+                      ? "Hai utilizzato tutti i Lampi AI del mese (i ritocchi manuali a testi e colori restano sempre gratuiti!). Chiedi una ricarica a Taaaac:"
+                      : "Ti servono più locandine fotografiche questo mese? Richiedi un pacchetto extra di Lampi Taaaac (non scadono a fine mese):"}
+                  </p>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {([12, 25, 50] as const).map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        onClick={() => setPacchettoRicarica(q)}
+                        className={`py-1.5 rounded-xl text-xs font-black border transition cursor-pointer ${
+                          pacchettoRicarica === q
+                            ? "bg-indigo-600 text-white border-indigo-600"
+                            : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                        }`}
+                      >
+                        +{q} ⚡
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    value={notaRicarica}
+                    maxLength={140}
+                    onChange={(e) => setNotaRicarica(e.target.value)}
+                    placeholder="Nota opzionale (es. promo festività)"
+                    className="w-full rounded-xl border border-slate-200 bg-white text-slate-900 px-3 py-1.5 text-xs"
+                  />
+                  <button
+                    type="button"
+                    disabled={invioRicarica}
+                    onClick={richiediRicaricaLampi}
+                    className="w-full py-2 rounded-xl text-xs font-black bg-slate-900 hover:bg-black text-white transition disabled:opacity-60 cursor-pointer"
+                  >
+                    {invioRicarica ? "Invio richiesta…" : `Richiedi +${pacchettoRicarica} Lampi a Taaaac`}
+                  </button>
+                  {esitoRicarica && (
+                    <p
+                      className={`text-[11px] font-semibold p-2 rounded-xl ${
+                        esitoRicarica.ok ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-amber-50 text-amber-900 border border-amber-200"
+                      }`}
+                    >
+                      {esitoRicarica.ok ? "✅ " : "ℹ️ "}
+                      {esitoRicarica.testo}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : null}
+
           {/* 1. BOX PRINCIPALE: DESCRIVI LE ESIGENZE -> VOLANTINO COMPLETO */}
           <div className="bg-gradient-to-br from-indigo-50/90 via-white to-amber-50/50 border border-indigo-200/80 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
@@ -830,29 +987,35 @@ export default function StudioGrafico({ settore, presets }: { settore: string; p
             <button
               type="button"
               onClick={() => generaDaPrompt("COMPLETO")}
-              disabled={stato?.tipo === "carico"}
-              className="w-full px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wide bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-200 transition disabled:opacity-60 flex items-center justify-center gap-2"
+              disabled={stato?.tipo === "carico" || Boolean(!isAmbienteDemo && lampi && !lampi.illimitato && lampi.totaleDisponibili <= 0)}
+              className="w-full px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wide bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-200 transition disabled:opacity-50 flex items-center justify-center gap-2"
             >
               <span>{stato?.tipo === "carico" ? "⏳" : "✨"}</span>
-              {stato?.tipo === "carico" ? "Creazione in corso…" : "Genera Volantino Completo con AI"}
+              {stato?.tipo === "carico"
+                ? "Creazione in corso…"
+                : !isAmbienteDemo && lampi && !lampi.illimitato && lampi.totaleDisponibili <= 0
+                  ? "Lampi esauriti — Richiedi ricarica sopra"
+                  : isAmbienteDemo
+                    ? "Prova Anteprima Testi (Demo)"
+                    : "Genera Volantino Completo (1 ⚡ Lampo)"}
             </button>
 
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => generaDaPrompt("SOLO_TESTI")}
-                disabled={stato?.tipo === "carico"}
-                className="px-2.5 py-2 rounded-xl text-[11px] font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition disabled:opacity-60"
+                disabled={stato?.tipo === "carico" || Boolean(!isAmbienteDemo && lampi && !lampi.illimitato && lampi.totaleDisponibili <= 0)}
+                className="px-2.5 py-2 rounded-xl text-[11px] font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition disabled:opacity-50"
               >
                 ✍️ Rigenera solo testi
               </button>
               <button
                 type="button"
                 onClick={() => generaDaPrompt("SOLO_SFONDO")}
-                disabled={stato?.tipo === "carico"}
-                className="px-2.5 py-2 rounded-xl text-[11px] font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition disabled:opacity-60"
+                disabled={stato?.tipo === "carico" || isAmbienteDemo || Boolean(lampi && !lampi.illimitato && lampi.totaleDisponibili <= 0)}
+                className="px-2.5 py-2 rounded-xl text-[11px] font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition disabled:opacity-50"
               >
-                🖼️ Cambia solo foto
+                🖼️ Cambia foto (1 ⚡)
               </button>
             </div>
           </div>
