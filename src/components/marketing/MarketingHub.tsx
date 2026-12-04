@@ -354,7 +354,7 @@ export default function MarketingHub({ settore }: { settore: SettoreMarketing })
   const compleanni30Count = dati ? dati.compleanni.filter((c) => c.giorniMancanti <= 30).length : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 mkt-mobile-inputs">
       {/* Intestazione + Accesso Studio Grafico AI */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
@@ -713,7 +713,7 @@ export default function MarketingHub({ settore }: { settore: SettoreMarketing })
                           type="button"
                           disabled={creazioneBuonoId === c.id}
                           onClick={() => creaBuonoRapido(c)}
-                          className="px-3 py-2 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-950 transition disabled:opacity-60"
+                          className="px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-950 transition disabled:opacity-60"
                         >
                           {creazioneBuonoId === c.id ? "Creazione…" : "🎁 Crea Buono"}
                         </button>
@@ -723,12 +723,12 @@ export default function MarketingHub({ settore }: { settore: SettoreMarketing })
                         <button
                           type="button"
                           onClick={() => apriWhatsApp(c.waNumero, testoPronto, keySent)}
-                          className="px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition"
+                          className="px-3.5 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition"
                         >
                           📲 Auguri WhatsApp
                         </button>
                       ) : (
-                        <span className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-400">
+                        <span className="px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs font-semibold bg-slate-100 text-slate-400">
                           No cellulare WA
                         </span>
                       )}
@@ -737,7 +737,7 @@ export default function MarketingHub({ settore }: { settore: SettoreMarketing })
                         <button
                           type="button"
                           onClick={() => apriEmail(c.email!, `Tanti auguri da ${nomeAttivita}! 🎂`, testoPronto, keySent)}
-                          className="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700"
+                          className="px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs font-bold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700"
                         >
                           ✉️ Email
                         </button>
@@ -745,7 +745,7 @@ export default function MarketingHub({ settore }: { settore: SettoreMarketing })
 
                       <a
                         href={`/dashboard/clienti/${c.id}`}
-                        className="px-3 py-2 rounded-xl text-xs font-bold text-indigo-600 hover:bg-indigo-50"
+                        className="px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs font-bold text-indigo-600 hover:bg-indigo-50"
                       >
                         Scheda →
                       </a>
@@ -825,14 +825,14 @@ export default function MarketingHub({ settore }: { settore: SettoreMarketing })
                         <button
                           type="button"
                           onClick={() => apriWhatsApp(c.waNumero, msg, keySent)}
-                          className="px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white"
+                          className="px-3.5 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
                           📲 Invia saldo & tessera
                         </button>
                       ) : (
-                        <span className="px-3 py-2 rounded-xl text-xs bg-slate-100 text-slate-400">No cellulare WA</span>
+                        <span className="px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs bg-slate-100 text-slate-400">No cellulare WA</span>
                       )}
-                      <a href={`/dashboard/clienti/${c.id}`} className="px-3 py-2 rounded-xl text-xs font-bold text-indigo-600 hover:bg-indigo-50">
+                      <a href={`/dashboard/clienti/${c.id}`} className="px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs font-bold text-indigo-600 hover:bg-indigo-50">
                         Scheda →
                       </a>
                     </div>
@@ -907,18 +907,18 @@ export default function MarketingHub({ settore }: { settore: SettoreMarketing })
                         <button
                           type="button"
                           onClick={() => apriWhatsApp(c.waNumero, msg, keySent)}
-                          className="px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white"
+                          className="px-3.5 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
                           📲 Scrivigli su WhatsApp
                         </button>
                       ) : (
-                        <span className="px-3 py-2 rounded-xl text-xs bg-slate-100 text-slate-400">No cellulare WA</span>
+                        <span className="px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs bg-slate-100 text-slate-400">No cellulare WA</span>
                       )}
                       {c.email && (
                         <button
                           type="button"
                           onClick={() => apriEmail(c.email!, `Ti aspettiamo da ${nomeAttivita}!`, msg, keySent)}
-                          className="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700"
+                          className="px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs font-bold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700"
                         >
                           ✉️ Email
                         </button>
@@ -1008,18 +1008,18 @@ export default function MarketingHub({ settore }: { settore: SettoreMarketing })
                         <button
                           type="button"
                           onClick={() => apriWhatsApp(c.waNumero, msg, keySent)}
-                          className="px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white"
+                          className="px-3.5 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
                           📲 Invia su WhatsApp
                         </button>
                       ) : (
-                        <span className="px-3 py-2 rounded-xl text-xs bg-slate-100 text-slate-400">No cellulare WA</span>
+                        <span className="px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs bg-slate-100 text-slate-400">No cellulare WA</span>
                       )}
                       {c.email && (
                         <button
                           type="button"
                           onClick={() => apriEmail(c.email!, `Novità speciale da ${nomeAttivita}`, msg, keySent)}
-                          className="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700"
+                          className="px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs font-bold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700"
                         >
                           ✉️ Email
                         </button>
