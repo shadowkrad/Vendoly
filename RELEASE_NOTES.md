@@ -5,6 +5,7 @@
 ### 🎯 Correzione & Storno Punti Fedeltà in Autonomia
 - **Aggiungi o togli punti dalla scheda cliente**: nel box fedeltà del cliente ora puoi scegliere `+ Aggiungi` oppure `− Togli` con motivo opzionale (es. *"Correzione errore"*), con blocco automatico sotto lo zero e movimento tracciato nello storico.
 - **Storno in 1 clic sugli accrediti**: accanto ai movimenti di accredito nello storico della scheda cliente compare il pulsante **Storna** (con conferma del nuovo saldo) per annullare subito eventuali punti inseriti per sbaglio.
+- **Permessi cache Next.js nel container Docker**: impostati i permessi di scrittura su `/app/.next/cache` per l'utente `nextjs` per evitare errori `EACCES` nei log di runtime.
 
 ### 🛰️ Segnalazione automatica degli errori (predisposta, per ora spenta)
 - Il gestionale è pronto a segnalare al Core Taaaac gli errori imprevisti, già anonimizzati (niente nomi, telefoni, email o contenuti dei clienti), così i problemi si trovano e si correggono prima che li noti qualcuno. **Per ora è spenta**: si attiva solo quando lo decidiamo. Nessuna modifica per chi usa il gestionale.
