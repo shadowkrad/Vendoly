@@ -81,9 +81,6 @@ export default function VendolyAssistantGuideModal({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-base text-white">Vendoly Assistant</h3>
-                <span className="text-[10px] bg-cyan-400/20 text-cyan-300 border border-cyan-400/30 px-2 py-0.5 rounded-full font-bold">
-                  v1.0.3
-                </span>
               </div>
               <p className="text-xs text-cyan-200">
                 Guida rapida installazione per Chrome, Edge e Brave
