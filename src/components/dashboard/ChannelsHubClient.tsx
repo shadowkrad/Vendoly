@@ -882,9 +882,6 @@ export default function ChannelsHubClient({
             <div className="p-4 rounded-xl bg-cyan-50/60 border border-cyan-200 space-y-2">
               <div className="flex items-center justify-between">
                 <h4 className="font-bold text-cyan-900 text-sm">Strategia Vinted (0% Commissioni per il venditore)</h4>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-200 text-cyan-950 border border-cyan-300">
-                  Novità v1.0.3
-                </span>
               </div>
               <p>Vinted è la piattaforma moda per eccellenza: il compratore paga la protezione acquisti e la spedizione, tu ricevi il 100% dell&apos;incasso netto.</p>
             </div>
