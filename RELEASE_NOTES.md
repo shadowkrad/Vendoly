@@ -3,6 +3,8 @@
 ## Novità della Versione 1.2.2 (Patch) — in sviluppo
 
 ### 🔒 Sicurezza: accesso amministratore firmato
+- Le impostazioni dell'attività, la vetrina, le email di prova, gli ordini (con i dati dei clienti) e il pannello dei canali ora richiedono di essere collegati: prima chiunque conoscesse l'indirizzo poteva leggerli o modificarli.
+- Cassa POS: sul server di un cliente non esistono più codici di prova scritti nel programma; vale solo il segreto impostato sul server (o l'accesso del titolare).
 - Il "biglietto" di accesso dell'amministratore non è più un testo fisso: contiene una scadenza e una firma calcolata con la chiave segreta del gestionale. Un biglietto inventato non vale più.
 - Chi è già collegato dovrà rientrare una volta dopo l'aggiornamento.
 
