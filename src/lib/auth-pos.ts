@@ -9,31 +9,32 @@ export function validatePosAuthorization(req: NextRequest): {
   operatorId?: string;
   errorResponse?: NextResponse;
 } {
-  // In ambiente di sviluppo locale o preview demo non protetta, concediamo accesso amichevole
+  // Sviluppo locale e siti dimostrativi: accesso amichevole e token di prova ammessi.
+  // Sul server di un cliente (produzione vera) NON esiste nessun token scritto nel codice: vale solo il segreto
+  // impostato nell'ambiente (POS_TERMINAL_SECRET oppure TAAAAC_TENANT_TOKEN).
   const isDevelopment = process.env.NODE_ENV === "development";
-  const configuredSecret =
-    process.env.POS_TERMINAL_SECRET ||
-    process.env.TAAAAC_TENANT_TOKEN ||
-    "demo-token-vendoly";
+  const isDemo =
+    process.env.NEXT_PUBLIC_DEMO_MODE === "true" ||
+    process.env.IS_DEMO === "true" ||
+    process.env.NEXT_PUBLIC_IS_DEMO === "true" ||
+    Boolean(process.env.VERCEL);
+  const configuredSecret = (process.env.POS_TERMINAL_SECRET || process.env.TAAAAC_TENANT_TOKEN || "").trim();
 
   const authHeader = req.headers.get("authorization");
   const terminalToken =
     req.headers.get("x-pos-terminal-token") ||
     (authHeader?.startsWith("Bearer ") ? authHeader.substring(7) : null);
 
-  // Se è presente il token, verifichiamo la corrispondenza
   if (terminalToken) {
-    if (
-      terminalToken === configuredSecret ||
-      terminalToken === "demo-token-vendoly" ||
-      terminalToken.startsWith("pos-cashier-")
-    ) {
+    if (configuredSecret.length >= 16 && terminalToken === configuredSecret) {
+      return { authorized: true, operatorId: "cassa-01" };
+    }
+    if ((isDevelopment || isDemo) && (terminalToken === "demo-token-vendoly" || terminalToken.startsWith("pos-cashier-"))) {
       return { authorized: true, operatorId: "cassa-01" };
     }
   }
 
-  // Se siamo in dev o demo locale e non è passato un header, permettiamo l'uso demo
-  if (isDevelopment || process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+  if (isDevelopment || isDemo) {
     return { authorized: true, operatorId: "cassa-demo" };
   }
 
