@@ -18,7 +18,10 @@ export function validatePosAuthorization(req: NextRequest): {
     process.env.IS_DEMO === "true" ||
     process.env.NEXT_PUBLIC_IS_DEMO === "true" ||
     Boolean(process.env.VERCEL);
-  const configuredSecret = (process.env.POS_TERMINAL_SECRET || process.env.TAAAAC_TENANT_TOKEN || "").trim();
+  // I valori segnaposto (es. "demo-token-vendoly" nel file .env.production del progetto) non sono mai un segreto valido.
+  const eSegnaposto = (v: string) => /^demo-token/i.test(v) || /^pos-cashier-/i.test(v);
+  const candidati = [process.env.POS_TERMINAL_SECRET, process.env.TAAAAC_TENANT_TOKEN].map((v) => (v || "").trim());
+  const configuredSecret = candidati.find((v) => v.length >= 16 && !eSegnaposto(v)) || "";
 
   const authHeader = req.headers.get("authorization");
   const terminalToken =
