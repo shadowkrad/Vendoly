@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth";
 import { executeKillSwitch, getKillSwitchLogs } from "@/lib/kill-switch";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
+  }
   const logs = await getKillSwitchLogs();
   return NextResponse.json({
     success: true,
@@ -14,6 +18,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
+  }
   try {
     const body = await req.json();
     const { productId, triggerChannel, salePrice } = body;

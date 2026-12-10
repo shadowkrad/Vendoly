@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getStoreOrders, createOrder } from "@/lib/store-actions";
 import { validatePosAuthorization } from "@/lib/auth-pos";
+import { isAdminAuthenticated } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
   const auth = validatePosAuthorization(req);
-  if (!auth.authorized && auth.errorResponse) {
-    return auth.errorResponse;
+  if (!auth.authorized && !(await isAdminAuthenticated())) {
+    return auth.errorResponse ?? NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
   }
 
   try {
@@ -28,8 +29,8 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const auth = validatePosAuthorization(req);
-  if (!auth.authorized && auth.errorResponse) {
-    return auth.errorResponse;
+  if (!auth.authorized && !(await isAdminAuthenticated())) {
+    return auth.errorResponse ?? NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
   }
 
   try {

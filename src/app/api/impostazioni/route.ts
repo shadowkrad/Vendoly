@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth";
 import { prisma, ensureDatabase } from "@/lib/db";
 import { fetchTenantConfig } from "@/lib/taaaac-client";
 import { parseShowcaseConfig } from "@/lib/showcase-defaults";
@@ -116,6 +117,9 @@ export async function GET() {
 }
 
 export async function PUT(req: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
+  }
   try {
     await ensureDatabase();
     const body = await req.json();
