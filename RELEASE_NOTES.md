@@ -1,5 +1,12 @@
 ﻿# 🚀 Vendoly — Release Notes
 
+## Novità della Versione 1.2.3 (Patch)
+
+### 🔒 Sicurezza: cassa POS
+- Un valore segnaposto del tipo "demo-token…" non vale più come segreto del terminale, nemmeno se presente nella configurazione del server.
+
+---
+
 ## Novità della Versione 1.2.2 (Patch) — in sviluppo
 
 ### 🔒 Sicurezza: accesso amministratore firmato
