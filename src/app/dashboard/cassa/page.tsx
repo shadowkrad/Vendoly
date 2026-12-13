@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Store, CheckCircle2, DollarSign, Search, Package, Zap, ShieldCheck } from "lucide-react";
 import { MockProduct } from "@/lib/mock-store";
-import { getStoreProducts, recordMarketplaceSale } from "@/lib/store-actions";
+import { getStoreProducts, recordMarketplaceSale } from "@/lib/azioni-gestionale";
 import { formatCurrency } from "@/lib/utils";
 
 export default function RegistraVenditaPage() {

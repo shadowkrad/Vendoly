@@ -1,4 +1,3 @@
-"use server";
 import { gestisciPuntiSpesa } from "@/lib/fidelity";
 
 import { prisma } from "@/lib/db";

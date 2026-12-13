@@ -32,16 +32,8 @@ import {
   Lock,
 } from "lucide-react";
 import { MockProduct, MockOrder } from "@/lib/mock-store";
-import {
-  updateOrderStatus,
-  updateProductStock,
-  toggleProductMarketplaceSync,
-  recordMarketplaceSale,
-  createProduct,
-  toggleProductReservation,
-  upsertChannelListing,
-  CreateProductInput,
-} from "@/lib/store-actions";
+import { updateOrderStatus, updateProductStock, toggleProductMarketplaceSync, recordMarketplaceSale, createProduct, toggleProductReservation, upsertChannelListing } from "@/lib/azioni-gestionale";
+import type { CreateProductInput } from "@/lib/store-actions";
 import { TenantConfigResponse } from "@/types/taaaac";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import {
