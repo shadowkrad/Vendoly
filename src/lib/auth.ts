@@ -127,6 +127,7 @@ export async function clearAdminSession(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(CONFIG_COOKIE_NAME);
   cookieStore.delete(ADMIN_COOKIE_NAME);
+  cookieStore.delete("vendoly_collab_session");
   cookieStore.delete(MAINTENANCE_COOKIE_NAME);
 }
 

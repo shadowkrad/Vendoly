@@ -1,10 +1,14 @@
 "use server";
-// Le funzioni di un file "use server" sono richiamabili da internet da chiunque: il controllo
+
+import { puoOperare } from "@/lib/accesso";// Le funzioni di un file "use server" sono richiamabili da internet da chiunque: il controllo
 // dell'accesso va fatto DENTRO ciascuna. Qui stanno le sole usate dal gestionale nel browser.
 import { isAdminAuthenticated } from "@/lib/auth";
 import * as store from "@/lib/store-actions";
 import * as customer from "@/lib/customer-actions";
 
+async function soloOperativo() {
+  if (!(await puoOperare())) throw new Error("Accesso non autorizzato");
+}
 async function soloTitolare() {
   if (!(await isAdminAuthenticated())) throw new Error("Accesso non autorizzato");
 }
@@ -25,7 +29,7 @@ export async function deleteProduct(...args: Parameters<typeof store.deleteProdu
 }
 
 export async function getStoreProducts(...args: Parameters<typeof store.getStoreProducts>) {
-  await soloTitolare();
+  await soloOperativo();
   return store.getStoreProducts(...args);
 }
 
@@ -35,7 +39,7 @@ export async function markListingAsSold(...args: Parameters<typeof store.markLis
 }
 
 export async function recordMarketplaceSale(...args: Parameters<typeof store.recordMarketplaceSale>) {
-  await soloTitolare();
+  await soloOperativo();
   return store.recordMarketplaceSale(...args);
 }
 
@@ -50,7 +54,7 @@ export async function toggleProductReservation(...args: Parameters<typeof store.
 }
 
 export async function updateOrderStatus(...args: Parameters<typeof store.updateOrderStatus>) {
-  await soloTitolare();
+  await soloOperativo();
   return store.updateOrderStatus(...args);
 }
 

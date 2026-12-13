@@ -1,5 +1,5 @@
+import { puoOperare } from "@/lib/accesso";
 import { redirect } from "next/navigation";
-import { isAdminAuthenticated } from "@/lib/auth";
 import React from "react";
 import { getStoreOrders } from "@/lib/store-actions";
 import { getTenantConfig } from "@/lib/taaaac-core";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function OrdiniPage() {
   // il controllo va fatto anche qui: quello del layout da solo non ferma la lettura dei dati
-  if (!(await isAdminAuthenticated())) redirect("/login");
+  if (!(await puoOperare())) redirect("/login");
   const [orders, tenantConfig] = await Promise.all([
     getStoreOrders(),
     getTenantConfig(),

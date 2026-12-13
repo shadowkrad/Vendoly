@@ -26,6 +26,7 @@ import {
 import EmailSettingsCard from "@/components/dashboard/EmailSettingsCard";
 import { useTenantConfig } from "@/components/providers/TenantConfigProvider";
 import { TAAAAC_ADDONS } from "@/lib/taaaac-client";
+import CollaboratoriCard from "@/components/dashboard/CollaboratoriCard";
 import RegisteredDevicesCard from "@/components/dashboard/RegisteredDevicesCard";
 import TelegramHubCard, { TelegramHubData } from "@/components/dashboard/TelegramHubCard";
 import FidelitySettingsPanel, { FidelitySettingsData } from "@/components/dashboard/FidelitySettingsPanel";
@@ -1100,6 +1101,7 @@ export default function VendolyImpostazioniPage() {
       {inGruppo("dispositivi") && titoloSezione("dispositivi")}
       {inGruppo("dispositivi") && (
         <div className="space-y-4">
+          <CollaboratoriCard />
           <RegisteredDevicesCard />
         </div>
       )}

@@ -132,33 +132,6 @@ export async function POST(req: NextRequest) {
         );
       }
     }
-    // ── MODALITÀ B: ACCESSO COLLABORATORE CON PIN TOUCH ──
-    else if (body.pin) {
-      const cleanPin = String(body.pin).trim();
-      const masterPin = process.env.ADMIN_PIN?.trim();
-
-      if (masterPin && cleanPin === masterPin) {
-        authSuccess = true;
-        authRole = "STAFF";
-        operatorName = "Staff Negozio";
-      } else if (verifyAdminPasswordOrPin(cleanPin)) {
-        authSuccess = true;
-        authRole = "ADMIN";
-        operatorName = "Postazione Cassa";
-      } else {
-        const fail = recordFailedAttempt(ip, "admin");
-        await logAccessAttempt({
-          esito: "FAILED_PASSWORD",
-          ip,
-          userAgent,
-          dettaglio: "PIN collaboratore non riconosciuto",
-        });
-        return NextResponse.json(
-          { error: "PIN non valido o non riconosciuto.", locked: fail.locked },
-          { status: 401 }
-        );
-      }
-    }
     else {
       return NextResponse.json(
         { error: "Inserisci email e password per accedere." },
