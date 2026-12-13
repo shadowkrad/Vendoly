@@ -185,7 +185,8 @@ export async function riscattaPremio(
         operatore: operatore ?? null,
       },
     });
-    await tx.customer.update({ where: { id: clienteId }, data: { loyaltyPoints: saldo } });
+    const scalati = await tx.customer.updateMany({ where: { id: clienteId, loyaltyPoints: cliente.loyaltyPoints }, data: { loyaltyPoints: saldo } });
+    if (scalati.count !== 1) throw new Error("I punti sono appena cambiati: ripeti l'operazione");
     return { saldo, premio, buono: { id: buono.id, codice: buono.codice, tokenPubblico: buono.tokenPubblico } };
   });
 }
