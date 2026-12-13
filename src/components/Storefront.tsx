@@ -1,4 +1,5 @@
 "use client";
+import LinkTessera from "@/components/LinkTessera";
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
@@ -1270,6 +1271,7 @@ Vorrei avere maggiori informazioni sulla disponibilità e sulle caratteristiche.
             </div>
           </div>
         </div>
+        <LinkTessera />
       </footer>
 
       {/* Widget Flottante WhatsApp Vetrina */}
