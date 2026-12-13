@@ -1,5 +1,12 @@
 ﻿# 🚀 Vendoly — Release Notes
 
+## Novità della Versione 1.2.4 (Patch)
+
+### 🔒 Sicurezza: operazioni del gestionale riservate a chi ha fatto l'accesso
+- Alcune operazioni del gestionale potevano essere richiamate da internet senza accesso: ora ogni operazione controlla chi la chiede.
+
+---
+
 ## Novità della Versione 1.2.3 (Patch)
 
 ### 🔒 Sicurezza: cassa POS

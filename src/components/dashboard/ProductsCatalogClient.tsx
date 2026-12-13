@@ -18,13 +18,7 @@ import {
 } from "lucide-react";
 import ProductEditor from "./ProductEditor";
 import VintedPublishModal from "./VintedPublishModal";
-import {
-  createProduct,
-  updateProduct,
-  deleteProduct,
-  updateProductStock,
-  toggleProductReservation,
-} from "@/lib/store-actions";
+import { createProduct, updateProduct, deleteProduct, updateProductStock, toggleProductReservation } from "@/lib/azioni-gestionale";
 import { formatCurrency } from "@/lib/utils";
 
 interface ProductsCatalogClientProps {

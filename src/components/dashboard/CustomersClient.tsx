@@ -3,7 +3,8 @@
 import { numeroPerWhatsApp } from "@/lib/phone";
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { CustomerData, CustomerInput, createCustomer, deleteCustomer } from "@/lib/customer-actions";
+import { createCustomer, deleteCustomer } from "@/lib/azioni-gestionale";
+import type { CustomerData, CustomerInput } from "@/lib/customer-actions";
 import {
   Users,
   UserPlus,

@@ -26,10 +26,7 @@ import {
   Puzzle,
 } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import {
-  markListingAsSold,
-  deleteChannelListing,
-} from "@/lib/store-actions";
+import { markListingAsSold, deleteChannelListing } from "@/lib/azioni-gestionale";
 import type { KillSwitchEvent } from "@/lib/kill-switch";
 import VendolyAssistantGuideModal from "./VendolyAssistantGuideModal";
 
