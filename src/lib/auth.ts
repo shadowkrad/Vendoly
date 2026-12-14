@@ -3,6 +3,8 @@ import { creaCookieFirmato, verificaCookieFirmato } from "./firma-sessione";
 
 export const ADMIN_COOKIE_NAME = "vendoly_admin_session";
 export const MAINTENANCE_COOKIE_NAME = "vendoly_maintenance_session";
+// Sessione LIMITATA (30 minuti): password giusta ma secondo fattore non ancora configurato. Apre solo la configurazione.
+export const CONFIG_COOKIE_NAME = "vendoly_config_session";
 
 export interface MaintenanceSessionData {
   isMaintenance: boolean;
@@ -19,7 +21,7 @@ export interface MaintenanceSessionData {
 export async function isAdminAuthenticated(): Promise<boolean> {
   const cookieStore = await cookies();
   const session = cookieStore.get(ADMIN_COOKIE_NAME);
-  return verificaCookieFirmato("vendoly-admin", session?.value);
+  return verificaCookieFirmato("vendoly-admin-v2", session?.value);
 }
 
 /**
@@ -27,6 +29,8 @@ export async function isAdminAuthenticated(): Promise<boolean> {
  * In produzione sui VPS (es. littlecreations.taaaac.eu o domini cliente), restituisce sempre false.
  */
 export function isDemoEnvironment(host?: string | null): boolean {
+  // sui server dei clienti IS_DEMO=false: nessun nome di sito può attivare la modalità demo
+  if (process.env.IS_DEMO === "false") return false;
   if (process.env.IS_DEMO === "true" || process.env.NEXT_PUBLIC_IS_DEMO === "true") {
     return true;
   }
@@ -81,7 +85,8 @@ export function verifyAdminPin(inputPin: string): boolean {
  */
 export async function setAdminSession(): Promise<void> {
   const cookieStore = await cookies();
-  cookieStore.set(ADMIN_COOKIE_NAME, await creaCookieFirmato("vendoly-admin", 7), {
+  cookieStore.delete(CONFIG_COOKIE_NAME);
+  cookieStore.set(ADMIN_COOKIE_NAME, await creaCookieFirmato("vendoly-admin-v2", 7), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -93,9 +98,36 @@ export async function setAdminSession(): Promise<void> {
 /**
  * Elimina la sessione amministratore corrente
  */
+export async function setConfigSession(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(CONFIG_COOKIE_NAME, await creaCookieFirmato("vendoly-config", 1 / 48), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 60 * 30,
+    path: "/",
+  });
+}
+
+export async function haSessioneConfigurazione(): Promise<boolean> {
+  const cookieStore = await cookies();
+  return verificaCookieFirmato("vendoly-config", cookieStore.get(CONFIG_COOKIE_NAME)?.value);
+}
+
+/** Chi può configurare il secondo fattore: il titolare collegato, oppure chi ha la sessione limitata e non ne ha ancora nessuno. */
+export async function puoConfigurareSicurezza(): Promise<boolean> {
+  if (await isAdminAuthenticated()) return true;
+  if (!(await haSessioneConfigurazione())) return false;
+  const { statoSecondoFattore } = await import("./secondo-fattore");
+  const s = await statoSecondoFattore();
+  return !s.codice && !s.passkey;
+}
+
 export async function clearAdminSession(): Promise<void> {
   const cookieStore = await cookies();
+  cookieStore.delete(CONFIG_COOKIE_NAME);
   cookieStore.delete(ADMIN_COOKIE_NAME);
+  cookieStore.delete("vendoly_collab_session");
   cookieStore.delete(MAINTENANCE_COOKIE_NAME);
 }
 

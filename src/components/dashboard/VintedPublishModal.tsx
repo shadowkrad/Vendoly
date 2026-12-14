@@ -26,7 +26,7 @@ import {
   mapConditionToVinted,
   parseProductImages,
 } from "@/lib/vinted-bridge";
-import { upsertChannelListing } from "@/lib/store-actions";
+import { upsertChannelListing } from "@/lib/azioni-gestionale";
 import { formatCurrency } from "@/lib/utils";
 import VendolyAssistantGuideModal from "./VendolyAssistantGuideModal";
 

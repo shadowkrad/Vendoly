@@ -1,3 +1,7 @@
+import { headers as intestazioni } from "next/headers";
+import { collaboratoreCorrente } from "@/lib/collaboratori";
+import { paginaDelCollaboratore, PRIMA_PAGINA } from "@/lib/pagine-collaboratore";
+import MenuCollaboratore from "@/components/MenuCollaboratore";
 import React from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -19,9 +23,14 @@ export default async function DashboardLayout({
   const tenantDomain = resolveTenantDomain(host);
   const tenantConfig = await fetchTenantConfig(tenantDomain);
 
-  const isAuth = await isAdminAuthenticated();
-  if (!isAuth) {
+  const titolare = await isAdminAuthenticated();
+  const collaboratore = titolare ? null : await collaboratoreCorrente();
+  if (!titolare && !collaboratore) {
     redirect("/login");
+  }
+  const percorso = (await intestazioni()).get("x-pathname") || "";
+  if (collaboratore && percorso && !paginaDelCollaboratore(percorso)) {
+    redirect(PRIMA_PAGINA);
   }
 
   const userMaintenance = await getMaintenanceSession();
@@ -60,7 +69,7 @@ export default async function DashboardLayout({
         )}
         <div className="flex-1 flex flex-col md:flex-row">
           {/* Sidebar unificata */}
-          <DashboardSidebar />
+          {titolare ? <DashboardSidebar /> : <MenuCollaboratore />}
 
           {/* Contenuto Principale con margine sinistro su desktop */}
           <div className="flex-1 flex flex-col min-w-0 md:pl-64">

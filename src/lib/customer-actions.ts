@@ -1,4 +1,3 @@
-"use server";
 import { normalizePhone, parseDataNascita } from "@/lib/phone";
 import { cercaClientePerTelefono } from "@/lib/clienti-telefono";
 

@@ -2,8 +2,44 @@
 
 ## Novità della Versione 1.3.0 (Minor) — in sviluppo
 
+### 👥 Accessi personali dei collaboratori, al posto del PIN
+- In Impostazioni il titolare aggiunge la persona e le manda un link: vale 48 ore e una volta sola.
+- Ognuno sceglie la propria password. Il titolare può scollegare, rifare il link o eliminare: l'effetto è immediato.
+- Il collaboratore vede la cassa e gli ordini. Il resto resta al titolare.
+- Il PIN condiviso non fa più entrare.
+
+### 🎁 Carta fedeltà richiesta dal sito
+- Nel piè di pagina del sito (quando la raccolta punti è accesa) il cliente può richiedere la sua tessera: arriva per email, con le istruzioni per tenerla sul telefono.
+- I clienti nuovi la attivano confermando dall'email. Se il telefono è già di un'altra tessera, a video compare l'invito a rivolgersi al negozio.
+- Dalla scheda cliente il titolare può rigenerare il link: il vecchio smette di funzionare.
+
+### 📷 Lettore QR in cassa
+- La tessera del cliente mostra un codice QR: il titolare lo inquadra da "Scansiona QR" e apre subito la scheda punti.
+- Lo stesso tasto nella sezione Buoni legge il QR dei buoni.
+- Il codice della tessera non è il suo link privato, si rinnova a ogni apertura e non vale più se il link viene rigenerato.
+
+### 🔐 Secondo fattore obbligatorio per il titolare
+- Dopo email e password serve anche il codice di un'app (o un codice di recupero) oppure la passkey del dispositivo (impronta, volto o PIN del telefono).
+- Chi non l'ha ancora viene portato a configurarlo al primo accesso; fino ad allora il gestionale resta chiuso.
+- L'ultimo secondo fattore non si può togliere. Chi era collegato deve rientrare una volta.
+- Interruttore di emergenza: `SECONDO_FATTORE_OBBLIGATORIO=false` nel file `.env` del gestionale.
+
 ### 🧹 Interfaccia più pulita
 - Tolti i piccoli badge con il numero di versione ("Novità v1.x") dalle schermate dei gestionali.
+
+---
+
+## Novità della Versione 1.2.5 (Patch)
+
+### 🔒 Sicurezza: pagine del gestionale
+- I dati mostrati nelle pagine del gestionale potevano essere letti senza accesso: ora ogni pagina controlla chi la chiede.
+
+---
+
+## Novità della Versione 1.2.4 (Patch)
+
+### 🔒 Sicurezza: operazioni del gestionale riservate a chi ha fatto l'accesso
+- Alcune operazioni del gestionale potevano essere richiamate da internet senza accesso: ora ogni operazione controlla chi la chiede.
 
 ---
 

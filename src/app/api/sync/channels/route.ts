@@ -1,20 +1,11 @@
+import { isAdminAuthenticated } from "@/lib/auth";
 import { NextRequest, NextResponse } from "next/server";
 import { syncOmnichannelChannels, fetchOmnichannelStatus } from "@/lib/omnichannel-client";
 import { prisma, ensureDatabase } from "@/lib/db";
 import { orariUfficialiPerCanali, chiusureFuture, modalitaOrari } from "@/lib/anagrafica-attivita";
 
 async function isCallerAuthorized(): Promise<boolean> {
-  try {
-    const authMod = await import("@/lib/auth");
-    if (typeof (authMod as any).isAdminAuthenticated === "function") {
-      return await (authMod as any).isAdminAuthenticated();
-    }
-    if (typeof (authMod as any).auth === "function") {
-      const session = await (authMod as any).auth();
-      return !!session;
-    }
-  } catch {}
-  return true;
+  return isAdminAuthenticated();
 }
 
 export async function GET() {

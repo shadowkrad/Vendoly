@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { setAdminSession, verifyAdminPasswordOrPin, isDemoEnvironment } from "@/lib/auth";
+import { setAdminSession, setConfigSession, verifyAdminPasswordOrPin, isDemoEnvironment } from "@/lib/auth";
+import { secondoFattoreObbligatorio, statoSecondoFattore, verificaCodiceSecondoFattore } from "@/lib/secondo-fattore";
 import { prisma } from "@/lib/db";
 import {
   checkBruteForce,
@@ -102,7 +103,12 @@ export async function POST(req: NextRequest) {
       }
 
       // 2. Fallback locale se offline o credenziali d'emergenza
-      if (!authSuccess && verifyAdminPasswordOrPin(rawPassword)) {
+      // Il PIN non vale come password del titolare; con INITIAL_ADMIN_EMAIL impostata, deve coincidere anche l'email.
+      const initialEmail = process.env.INITIAL_ADMIN_EMAIL?.trim().toLowerCase();
+      const emailOk = !initialEmail || cleanEmail === initialEmail;
+      const passwordOk = [process.env.INITIAL_ADMIN_PASSWORD, process.env.ADMIN_PASSWORD].some((p) => p?.trim() === rawPassword);
+      const provaOk = isDemoEnvironment(host) && verifyAdminPasswordOrPin(rawPassword);
+      if (!authSuccess && ((emailOk && passwordOk) || provaOk)) {
         authSuccess = true;
         authRole = "ADMIN";
         operatorName = "Amministratore Negozio";
@@ -126,58 +132,35 @@ export async function POST(req: NextRequest) {
         );
       }
     }
-    // ── MODALITÀ B: ACCESSO COLLABORATORE CON PIN TOUCH ──
-    else if (body.pin) {
-      const cleanPin = String(body.pin).trim();
-      const masterPin = process.env.ADMIN_PIN?.trim();
-
-      if (masterPin && cleanPin === masterPin) {
-        authSuccess = true;
-        authRole = "STAFF";
-        operatorName = "Staff Negozio";
-      } else if (verifyAdminPasswordOrPin(cleanPin)) {
-        authSuccess = true;
-        authRole = "ADMIN";
-        operatorName = "Postazione Cassa";
-      } else {
-        const fail = recordFailedAttempt(ip, "admin");
-        await logAccessAttempt({
-          esito: "FAILED_PASSWORD",
-          ip,
-          userAgent,
-          dettaglio: "PIN collaboratore non riconosciuto",
-        });
-        return NextResponse.json(
-          { error: "PIN non valido o non riconosciuto.", locked: fail.locked },
-          { status: 401 }
-        );
-      }
-    }
-    // ── MODALITÀ C: COMPATIBILITÀ RETROATTIVA (SOLO PASSWORD MASTER) ──
-    else if (body.password) {
-      const rawPassword = String(body.password);
-      if (verifyAdminPasswordOrPin(rawPassword)) {
-        authSuccess = true;
-        authRole = "ADMIN";
-        operatorName = "Amministratore";
-      } else {
-        const fail = recordFailedAttempt(ip, "admin");
-        await logAccessAttempt({
-          esito: "FAILED_PASSWORD",
-          ip,
-          userAgent,
-          dettaglio: "Password non valida",
-        });
-        return NextResponse.json(
-          { error: "Password errata.", locked: fail.locked },
-          { status: 401 }
-        );
-      }
-    } else {
+    else {
       return NextResponse.json(
         { error: "Inserisci email e password per accedere." },
         { status: 400 }
       );
+    }
+
+    // Titolare (email + password): serve anche il secondo fattore
+    if (body.email && secondoFattoreObbligatorio() && !isDemoEnvironment(host)) {
+      const fattore = await statoSecondoFattore();
+      if (fattore.codice) {
+        const codice = String(body.codice || "").trim();
+        if (!codice) {
+          return NextResponse.json({ success: false, mfaRequired: true, passkey: fattore.passkey });
+        }
+        if (!(await verificaCodiceSecondoFattore(codice))) {
+          const fail = recordFailedAttempt(ip, "admin");
+          await logAccessAttempt({ esito: "FAILED_MFA", ip, userAgent, dettaglio: "Codice di verifica errato" });
+          return NextResponse.json({ error: "Codice di verifica errato o scaduto.", mfaRequired: true, locked: fail.locked }, { status: 401 });
+        }
+      } else if (fattore.passkey) {
+        // Niente sessione con la sola password: si entra con la passkey (anche dal telefono, inquadrando il QR)
+        return NextResponse.json({ success: false, passkeyRequired: true });
+      } else {
+        resetBruteForceAttempts(ip, "admin");
+        await setConfigSession();
+        await logAccessAttempt({ esito: "SUCCESS", ip, userAgent, dettaglio: "Password corretta: da configurare il secondo fattore" });
+        return NextResponse.json({ success: true, daConfigurare: true });
+      }
     }
 
     // 5. Successo: Reset tentativi brute-force
