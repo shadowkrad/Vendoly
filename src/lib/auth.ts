@@ -21,7 +21,9 @@ export interface MaintenanceSessionData {
 export async function isAdminAuthenticated(): Promise<boolean> {
   const cookieStore = await cookies();
   const session = cookieStore.get(ADMIN_COOKIE_NAME);
-  return verificaCookieFirmato("vendoly-admin-v2", session?.value);
+  if (!(await verificaCookieFirmato("vendoly-admin-v2", session?.value))) return false;
+  const { sessioneNonRevocata } = await import("./revoca-sessioni");
+  return sessioneNonRevocata(Number(session!.value.split(".")[0]) - 7 * 24 * 60 * 60 * 1000); // il cookie dura 7 giorni
 }
 
 /**
