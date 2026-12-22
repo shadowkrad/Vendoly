@@ -138,18 +138,6 @@ export async function createOrder(input: CreateOrderInput) {
     0
   );
 
-  // Pausa degli ordini decisa dal titolare
-  {
-    const { bloccoAttivoAdesso } = await import("@/lib/blocchi-orario");
-    const blocco = await bloccoAttivoAdesso();
-    if (blocco) {
-      return {
-        success: false,
-        error: `In questo momento la vetrina non accetta ordini${blocco.oraFine ? ` (fino alle ${blocco.oraFine})` : ""}. Riprova più tardi.`,
-      };
-    }
-  }
-
   try {
     const order = await prisma.$transaction(async (tx) => {
       const created = await tx.order.create({
