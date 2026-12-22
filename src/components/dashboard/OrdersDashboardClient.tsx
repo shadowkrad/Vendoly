@@ -1,6 +1,7 @@
 "use client";
 
 import { numeroPerWhatsApp } from "@/lib/phone";
+import BlocchiOrario from "@/components/dashboard/BlocchiOrario";
 import React, { useState, useMemo } from "react";
 import { MockOrder } from "@/lib/mock-store";
 import {
@@ -258,6 +259,10 @@ export default function OrdersDashboardClient({
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
+          <BlocchiOrario
+            etichetta="Metti in pausa gli ordini"
+            spiegazione="Nel periodo indicato la vetrina non accetta nuovi ordini."
+          />
           <div className="bg-slate-100 p-1 rounded-2xl flex items-center border border-slate-200">
             <button
               onClick={() => setViewMode("kanban")}
