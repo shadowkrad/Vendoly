@@ -1,5 +1,17 @@
 ﻿# 🚀 Vendoly — Release Notes
 
+## Novità della Versione 1.3.3 (Patch)
+
+### 🎂 Compleanni e avvisi sul telefono
+- Nella campanella in alto compaiono i clienti che compiono gli anni **oggi o nei prossimi 7 giorni**, nella scheda **«🎂 Compleanni»**, con il collegamento alla scheda cliente per fare gli auguri.
+- Sul telefono puoi attivare gli **avvisi** (bottone «Attiva» nella campanella): i nuovi avvisi compaiono anche come notifica del dispositivo mentre l'app è aperta.
+- Tolte dalla campanella le notifiche d'esempio (ordini e scorte inventati) che comparivano a tutti: ora si vede solo ciò che è vero.
+- **Avvisi Telegram allo staff**: nuovi ordini e buoni/premi usati in cassa. Nelle Impostazioni, sezione Telegram, scegli quali ricevere.
+- **Riepilogo compleanni su Telegram**: ogni giorno, all'orario di apertura (rispettando ferie, festività e aperture speciali), arriva l'elenco dei clienti che compiono gli anni oggi o nei prossimi 7 giorni.
+- **Festività da configurare**: quando sta arrivando una festività (entro 7 giorni) e non hai ancora scelto se restare aperto o chiuso, compare nella campanella (scheda «🗓️ Festività») e arriva un avviso su Telegram, una volta sola per festività. Nelle Impostazioni, sezione Telegram, c'è l'interruttore per sceglierlo.
+
+---
+
 ## Novità della Versione 1.3.2 (Patch)
 
 ### 🎛️ «Grafica carte» e «Galleria AI» si attivano dalla console Taaaac
