@@ -10,7 +10,10 @@ import {
   ExternalLink,
   X,
   RotateCw,
+  Cake,
+  CalendarDays,
 } from "lucide-react";
+import { BannerAvvisiDispositivo, useAvvisiDispositivo } from "@/components/dashboard/avvisi-dispositivo";
 import Link from "next/link";
 
 interface NotificationItem {
@@ -19,39 +22,9 @@ interface NotificationItem {
   message: string;
   timestamp: string;
   read: boolean;
-  type?: "order" | "channel" | "stock" | "info";
+  type?: "order" | "channel" | "stock" | "info" | "birthday" | "holiday";
   actionHref?: string;
 }
-
-const DEFAULT_NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: "notif-v-1",
-    title: "Nuovo Ordine Ricevuto",
-    message: "Ordine #ORD-1082 confermato da Vetrina Online.",
-    timestamp: "10 min fa",
-    read: false,
-    type: "order",
-    actionHref: "/dashboard/ordini",
-  },
-  {
-    id: "notif-v-2",
-    title: "Sincronizzazione Marketplace",
-    message: "Catalogo sincronizzato con successo con Subito.it e Vinted.",
-    timestamp: "1 ora fa",
-    read: false,
-    type: "channel",
-    actionHref: "/dashboard/canali",
-  },
-  {
-    id: "notif-v-3",
-    title: "Giacenza Minima Raggiunta",
-    message: "3 prodotti sono in esaurimento scorte nel magazzino.",
-    timestamp: "Ieri",
-    read: true,
-    type: "stock",
-    actionHref: "/dashboard/prodotti",
-  },
-];
 
 const STORAGE_KEY = "vendoly_read_notifications";
 
@@ -61,26 +34,53 @@ export default function NotificationBell({
   placement?: "sidebar" | "topbar";
 }) {
   const [open, setOpen] = useState(false);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(DEFAULT_NOTIFICATIONS);
-  const [filter, setFilter] = useState<"ALL" | "order" | "channel" | "stock">("ALL");
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [filter, setFilter] = useState<"ALL" | "birthday" | "holiday">("ALL");
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  const avvisiDispositivo = useAvvisiDispositivo("vendoly");
+  const avvisaDispositivo = avvisiDispositivo.avvisa;
+
+  // Notifiche vere dal gestionale (compleanni di oggi e dei prossimi 7 giorni), ogni 30 secondi e al ritorno sulla pagina
+  const fetchNotifiche = useCallback(async () => {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const readIds: string[] = JSON.parse(stored);
-        setNotifications((prev) =>
-          prev.map((n) => ({
-            ...n,
-            read: n.read || readIds.includes(n.id),
-          }))
-        );
+      const res = await fetch("/api/notifiche");
+      if (!res.ok) return;
+      const data = await res.json();
+      let lette: string[] = [];
+      try {
+        lette = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        lette = [];
       }
+      const aggiornate: NotificationItem[] = (data.notifiche || []).map((n: any) => ({
+        id: n.id,
+        title: n.titolo,
+        message: n.descrizione,
+        timestamp: "Oggi",
+        read: lette.includes(n.id),
+        type: (n.tipo === "FESTIVITA" ? "holiday" : "birthday") as "holiday" | "birthday",
+        actionHref: n.link,
+      }));
+      setNotifications(aggiornate);
+      avvisaDispositivo(
+        aggiornate.map((n) => ({ id: n.id, titolo: n.title, descrizione: n.message, link: n.actionHref, isUnread: !n.read })),
+      );
     } catch {
-      // ignore
+      // ignora: si riprova al prossimo giro
     }
-  }, []);
+  }, [avvisaDispositivo]);
+
+  useEffect(() => {
+    fetchNotifiche();
+    const timer = setInterval(fetchNotifiche, 30000);
+    const alRitorno = () => fetchNotifiche();
+    window.addEventListener("focus", alRitorno);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", alRitorno);
+    };
+  }, [fetchNotifiche]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -191,13 +191,14 @@ export default function NotificationBell({
               </div>
             </div>
 
+            <BannerAvvisiDispositivo {...avvisiDispositivo} />
+
             {/* Filtri Notifiche */}
             <div className="px-3 py-2 bg-slate-50/70 border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto text-[11px] font-semibold">
               {[
                 { key: "ALL", label: "Tutte" },
-                { key: "order", label: "📦 Ordini" },
-                { key: "channel", label: "🛍️ Canali" },
-                { key: "stock", label: "⚠️ Scorte" },
+                { key: "birthday", label: "🎂 Compleanni" },
+                { key: "holiday", label: "🗓️ Festività" },
               ].map((t) => (
                 <button
                   key={t.key}
@@ -233,14 +234,22 @@ export default function NotificationBell({
                     >
                       <div
                         className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-sm mt-0.5 border shadow-2xs ${
-                          n.type === "order"
+                          n.type === "birthday"
+                            ? "bg-pink-50 border-pink-200 text-pink-700"
+                            : n.type === "holiday"
+                            ? "bg-sky-50 border-sky-200 text-sky-700"
+                            : n.type === "order"
                             ? "bg-emerald-50 border-emerald-200 text-emerald-700"
                             : n.type === "channel"
                             ? "bg-blue-50 border-blue-200 text-blue-700"
                             : "bg-amber-50 border-amber-200 text-amber-700"
                         }`}
                       >
-                        {n.type === "order" ? (
+                        {n.type === "birthday" ? (
+                          <Cake className="w-4 h-4" />
+                        ) : n.type === "holiday" ? (
+                          <CalendarDays className="w-4 h-4" />
+                        ) : n.type === "order" ? (
                           <Package className="w-4 h-4" />
                         ) : n.type === "channel" ? (
                           <Globe className="w-4 h-4" />
@@ -265,7 +274,7 @@ export default function NotificationBell({
                             onClick={() => setOpen(false)}
                             className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-bold hover:underline mt-1"
                           >
-                            <span>Dettagli</span>
+                            <span>{n.type === "birthday" ? "Apri la scheda cliente" : n.type === "holiday" ? "Configura gli orari" : "Dettagli"}</span>
                             <ExternalLink className="w-3 h-3" />
                           </Link>
                         )}

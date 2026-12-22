@@ -197,6 +197,22 @@ export async function createOrder(input: CreateOrderInput) {
       }).catch((mailErr) => console.error("Errore invio email Vendoly:", mailErr));
     }
 
+    // Avviso allo staff su Telegram (1.3.3)
+    const { notifyStaffEvento } = await import("@/lib/telegram-staff");
+    notifyStaffEvento({
+      tipo: "ordini",
+      icona: "🛍️",
+      titolo: `NUOVO ORDINE ${orderNumber}`,
+      righe: [
+        { icona: "👤", etichetta: "Cliente", valore: input.customerName },
+        { icona: "📞", etichetta: "Telefono", valore: input.customerPhone },
+        { icona: "💶", etichetta: "Totale", valore: `${totalAmount.toFixed(2)} €` },
+        { icona: "📦", etichetta: "Modalità", valore: input.fulfillmentType === "SPEDIZIONE" ? "Spedizione a domicilio" : "Ritiro in negozio" },
+        { icona: "📍", etichetta: "Indirizzo", valore: input.shippingAddress },
+        { icona: "🛒", etichetta: "Articoli", valore: `${input.items.reduce((n, it) => n + it.quantity, 0)} pezzi` },
+      ],
+    }).catch(() => null);
+
     revalidatePath("/");
     revalidatePath("/admin");
     return { success: true, order };
