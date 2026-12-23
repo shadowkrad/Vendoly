@@ -16,8 +16,8 @@ export const EVENTI_TELEGRAM = [
   },
   {
     "key": "compleanni",
-    "titolo": "Compleanni prossimi (7 giorni)",
-    "desc": "Riepilogo automatico all'apertura dei clienti che compiono gli anni oggi o entro 7 giorni."
+    "titolo": "Compleanni in arrivo",
+    "desc": "Un solo avviso per cliente, quando mancano 7 giorni al compleanno."
   },
   {
     "key": "festivita",
@@ -213,7 +213,7 @@ function inMinuti(hhmm?: string | null): number | null {
 let ultimoTentativoCompleanni = 0;
 
 /**
- * Riepilogo dei compleanni prossimi (oggi e prossimi 7 giorni) su Telegram, mandato UNA volta al giorno
+ * Avviso su Telegram dei compleanni in arrivo: UNA sola notifica per cliente, quando mancano 7 giorni, mandata
  * all'orario di apertura del locale (orari, ferie ed aperture speciali comprese).
  * Chi lo chiama (pianificatore del server) può farlo quando vuole: prima dell'apertura, a locale chiuso
  * o a riepilogo già mandato non succede nulla. Il giorno viene "prenotato" prima dell'invio;
@@ -263,19 +263,31 @@ export async function notifyStaffUpcomingBirthdays(): Promise<void> {
         if (giorni < 0 || giorni > 7) return null;
         const giornoMese = `${pross.getDate()} ${MESI_BREVI[pross.getMonth()]}`;
         const quando = giorni === 0 ? "OGGI" : giorni === 1 ? "domani" : `tra ${giorni} giorni`;
-        return { giorni, line: `  • <b>${esc(c.nome)}</b> — ${quando} (${giornoMese})${c.tel ? ` · ${esc(c.tel)}` : ""}` };
+        return { giorni, chiave: `telegram_compleanno_${c.tel || c.nome}_${pross.getFullYear()}`, line: `  • <b>${esc(c.nome)}</b> — ${quando} (${giornoMese})${c.tel ? ` · ${esc(c.tel)}` : ""}` };
       })
       .filter((x): x is NonNullable<typeof x> => x !== null)
       .sort((a, b) => a.giorni - b.giorni);
 
-    // Niente compleanni: la giornata resta chiusa, nessun messaggio
-    if (prossimi.length === 0) return;
+    // Un solo avviso per compleanno: quando mancano 7 giorni (o meno, se il gestionale non era acceso prima).
+    // I clienti già avvisati quest'anno non vengono riproposti nei giorni seguenti.
+    const daAvvisare: typeof prossimi = [];
+    for (const p of prossimi.slice(0, 12)) {
+      if (!(await leggiChiave(p.chiave))) daAvvisare.push(p);
+    }
 
-    const msg = `🎂 <b>COMPLEANNI PROSSIMI (7 GIORNI)</b>\n\n${prossimi.slice(0, 12).map((p) => p.line).join("\n")}\n\n👉 Apri il gestionale per inviare gli auguri o il Buono Compleanno.`;
+    // Niente di nuovo da segnalare: la giornata resta chiusa, nessun messaggio
+    if (daAvvisare.length === 0) return;
+
+    const msg = `🎂 <b>COMPLEANNO IN ARRIVO</b>\n\n${daAvvisare.map((p) => p.line).join("\n")}\n\n👉 Apri il gestionale per inviare gli auguri o il Buono Compleanno.`;
     const sent = await sendStaffTelegramMessage(msg);
     if (!sent.ok) {
       ultimoTentativoCompleanni = Date.now();
       await sblocca();
+      return;
+    }
+    // Avviso partito: questi compleanni non vengono più ripetuti
+    for (const p of daAvvisare) {
+      await scriviChiave(p.chiave, "inviato").catch(() => null);
     }
   } catch (err) {
     console.error("[Telegram Staff] Errore notifica compleanni:", err);
