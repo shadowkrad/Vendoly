@@ -22,6 +22,15 @@ import {
   ExternalLink,
 } from "lucide-react";
 
+/** Dopo l'accesso si torna alla pagina che si voleva aprire (es. il link nell'email), solo se è dentro l'area riservata. */
+function destinazioneDopoLogin(predefinita: string): string {
+  try {
+    const c = new URLSearchParams(window.location.search).get("callbackUrl") || "";
+    if (/^\/dashboard(\/|$)/.test(c) && !c.includes("//") && !c.includes("\\")) return c;
+  } catch {}
+  return predefinita;
+}
+
 export default function LoginPage() {
   const router = useRouter();
 
@@ -86,7 +95,7 @@ export default function LoginPage() {
     });
     const esito = await verifica.json();
     if (!verifica.ok) throw new Error(esito.error || "Verifica della passkey non riuscita.");
-    router.push("/admin");
+    router.push(destinazioneDopoLogin("/admin"));
   }
 
   async function handleSubmit(e?: React.FormEvent) {
@@ -134,7 +143,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/admin");
+      router.push(destinazioneDopoLogin("/admin"));
     } catch (err: any) {
       setErrorMsg(err.message || "Errore durante il login.");
     } finally {
@@ -152,7 +161,7 @@ export default function LoginPage() {
         body: JSON.stringify({ demo: true }),
       });
       if (!res.ok) throw new Error("Accesso demo non consentito.");
-      router.push("/admin");
+      router.push(destinazioneDopoLogin("/admin"));
     } catch (err: any) {
       setErrorMsg(err.message || "Errore demo");
     } finally {
