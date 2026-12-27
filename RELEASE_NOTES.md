@@ -8,6 +8,7 @@
 - **Dopo l'accesso si torna alla pagina giusta**: se apri dalla email un link all'area riservata (per esempio la scheda di una prenotazione) e ti chiede la password, dopo l'accesso arrivi direttamente a quella pagina e non alla pagina iniziale.
 - **Carta fedeltà spenta**: nella scheda cliente compare un avviso quando il programma fedeltà è spento, perché il link della tessera non funziona finché non viene riattivato.
 - **Tasti di condivisione per le grafiche promozionali**: WhatsApp, Telegram, Facebook e Instagram. Sul telefono si apre il foglio di condivisione con l'immagine; sul computer l'immagine si scarica, il testo si copia e si apre il social scelto (Instagram non permette di pubblicare da un sito: si carica l'immagine dall'app).
+- **Logo dell'attività sull'icona dell'app**: l'icona e il nome sulla schermata del telefono o del tablet erano quelli generici del programma invece di quelli dell'attività. Dopo l'aggiornamento, per vederli, l'app va tolta dalla schermata e aggiunta di nuovo.
 
 ## Novità della Versione 1.3.4 (Patch)
 
