@@ -171,11 +171,11 @@ export default function VendolyImpostazioniPage() {
   const gruppi = costruisciGruppi(isAddonActive);
   const [activeGroup, setActiveGroup] = useState<string>("attivita");
   const gruppoAttivo = gruppi.find((g) => g.id === activeGroup) || gruppi[0];
-  const inGruppo = (t: SettingsTab) => gruppoAttivo.tabs.includes(t);
-  const titoloSezione = (t: SettingsTab) =>
-    gruppoAttivo.tabs.length > 1 ? (
-      <h2 className="text-base font-semibold text-slate-900 pt-2">{TABS.find((x) => x.id === t)?.label}</h2>
-    ) : null;
+  // dentro un gruppo si vede una sezione alla volta: scegli con i tasti in alto
+  const [sezioneScelta, setSezioneScelta] = useState<string>("");
+  const sezioneAttiva = gruppoAttivo.tabs.includes(sezioneScelta as SettingsTab) ? sezioneScelta : gruppoAttivo.tabs[0];
+  const inGruppo = (t: SettingsTab) => sezioneAttiva === t;
+  const titoloSezione = (_t: SettingsTab) => null;
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
   // Telegram & Fidelity State
@@ -446,7 +446,7 @@ export default function VendolyImpostazioniPage() {
       </div>
 
       {!gruppoAttivo.tabs.every((t) => t === "aspetto") && (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 p-3 bg-white/95 border-t border-slate-200">
+        <div className="lg:hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-0 z-[45] p-3 bg-white/95 border-t border-slate-200">
           <button
             onClick={() => handleSave()}
             disabled={saving}
@@ -572,7 +572,26 @@ export default function VendolyImpostazioniPage() {
         </aside>
 
         {/* COLONNA DESTRA: PANNELLO CONTENUTI */}
-        <main className="lg:col-span-8 xl:col-span-9 space-y-6">
+        <main className="lg:col-span-8 xl:col-span-9 space-y-4 sm:space-y-6 min-w-0">
+          {gruppoAttivo.tabs.length > 1 && (
+            <div className="grid grid-flow-col auto-cols-fr gap-1.5 sm:gap-2">
+              {gruppoAttivo.tabs.map((t) => {
+                const on = sezioneAttiva === t;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setSezioneScelta(t)}
+                    className={`h-11 px-1 rounded-xl border text-xs sm:text-sm font-semibold min-w-0 truncate cursor-pointer ${
+                      on ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200"
+                    }`}
+                  >
+                    {TABS.find((x) => x.id === t)?.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
       {/* CONTENUTO SCHEDE */}
 
