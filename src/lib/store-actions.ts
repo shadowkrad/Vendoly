@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { MOCK_PRODUCTS, MOCK_ORDERS, MockProduct, MockOrder } from "@/lib/mock-store";
 import { revalidatePath } from "next/cache";
 import { sendNotificationMail } from "@/lib/taaaac-mailer";
+import { emailAttiva } from "@/lib/email-prefs";
 import { executeKillSwitch } from "@/lib/kill-switch";
 import { triggerGoogleReviewBooster } from "@/lib/omnichannel-client";
 
@@ -175,7 +176,7 @@ export async function createOrder(input: CreateOrderInput) {
       return created;
     });
 
-    if (input.customerEmail) {
+    if (input.customerEmail && (await emailAttiva("confermaOrdine"))) {
       sendNotificationMail({
         to: input.customerEmail,
         subject: `Conferma Ordine ${orderNumber} — Vendoly Shop`,
