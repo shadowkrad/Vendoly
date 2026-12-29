@@ -116,7 +116,7 @@ export default function FidelitySettingsPanel({ data, onChange }: { data: Fideli
                 <h3 className="text-lg font-bold text-neutral-900 dark:text-white">Taaaac Fidelity & Raccolta Punti Negozio</h3>
               </div>
               <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-                Premia gli acquisti in cassa e sul catalogo online assegnando punti automatici. I clienti ricevono scontrini virtuali e notifica saldo punti su Telegram o WhatsApp.
+                Premia gli acquisti in cassa e sul catalogo online assegnando punti automatici. Ogni cliente ha la sua tessera digitale con il saldo punti sempre consultabile.
               </p>
             </div>
           </div>
