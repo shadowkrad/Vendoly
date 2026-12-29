@@ -1,5 +1,9 @@
 ﻿# 🚀 Vendoly — Release Notes
 
+## Novità della Versione 1.3.7 (Patch)
+
+- Nessuna novità per questo programma: la versione allinea tutta la suite alla 1.3.7.
+
 ## Novità della Versione 1.3.5 (Patch)
 
 - **Statistiche visite più veloci**: la pagina delle visite ricorda gli ultimi numeri per qualche minuto, quindi dopo la prima apertura si carica subito. Se il server delle statistiche è lento, mostra gli ultimi dati disponibili invece di dare errore.
