@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import {
   Settings,
   Store,
+  Clock,
   Truck,
   Globe,
   Mail,
@@ -23,6 +24,7 @@ import {
   RefreshCw,
   Sparkles,
 } from "lucide-react";
+import OrariFestivita from "@/components/dashboard/OrariFestivita";
 import EmailSettingsCard from "@/components/dashboard/EmailSettingsCard";
 import { useTenantConfig } from "@/components/providers/TenantConfigProvider";
 import { TAAAAC_ADDONS } from "@/lib/taaaac-client";
@@ -34,7 +36,7 @@ import EditorCartaGrafica from "@/components/carta-grafica/EditorCartaGrafica";
 import { Send, Award, CreditCard } from "lucide-react";
 import ShowcaseVisualStudio from "@/components/dashboard/showcase/ShowcaseVisualStudio";
 
-type SettingsTab = "negozio" | "vendita" | "dominio" | "email" | "telegram" | "fidelity" | "dispositivi" | "aspetto" | "carta-grafica";
+type SettingsTab = "negozio" | "orari" | "vendita" | "dominio" | "email" | "telegram" | "fidelity" | "dispositivi" | "aspetto" | "carta-grafica";
 
 interface TabItem {
   id: SettingsTab;
@@ -69,6 +71,14 @@ const TABS: TabItem[] = [
     iconComponent: Globe,
     shortDescription: "Vetrina online e DNS",
     description: "Indirizzo vetrina pubblica, certificato Let's Encrypt e puntamenti DNS",
+  },
+  {
+    id: "orari",
+    label: "Orari e festività",
+    shortLabel: "Orari",
+    iconComponent: Clock,
+    shortDescription: "Orari, ferie e date speciali",
+    description: "Quando il negozio è aperto, le ferie e le date speciali",
   },
   {
     id: "email",
@@ -130,7 +140,7 @@ interface GruppoImpostazioni {
 }
 
 const GRUPPI_BASE: { id: string; label: string; shortDescription: string; tabs: SettingsTab[] }[] = [
-  { id: "attivita", label: "Negozio", shortDescription: "Sede, vendita e spedizioni", tabs: ["negozio", "vendita"] },
+  { id: "attivita", label: "Negozio", shortDescription: "Sede, spedizioni, orari e festività", tabs: ["negozio", "vendita", "orari"] },
   { id: "notifiche", label: "Notifiche", shortDescription: "Email e Telegram", tabs: ["email", "telegram"] },
   { id: "fidelity", label: "Fidelity e buoni", shortDescription: "Punti, buoni e biglietti", tabs: ["fidelity", "carta-grafica"] },
   { id: "aspetto", label: "Aspetto e dominio", shortDescription: "Vetrina, colori e indirizzo", tabs: ["aspetto", "dominio"] },
@@ -424,7 +434,7 @@ export default function VendolyImpostazioniPage() {
           </h1>
         </div>
 
-        {!["aspetto", "dispositivi", "carta-grafica"].includes(sezioneAttiva) && (
+        {!["aspetto", "dispositivi", "carta-grafica", "orari"].includes(sezioneAttiva) && (
           <button
             onClick={() => handleSave()}
             disabled={saving}
@@ -445,7 +455,7 @@ export default function VendolyImpostazioniPage() {
         )}
       </div>
 
-      {!["aspetto", "dispositivi", "carta-grafica"].includes(sezioneAttiva) && (
+      {!["aspetto", "dispositivi", "carta-grafica", "orari"].includes(sezioneAttiva) && (
         <div className="lg:hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-0 z-[45] p-3 bg-white/95 border-t border-slate-200">
           <button
             onClick={() => handleSave()}
@@ -1077,6 +1087,8 @@ export default function VendolyImpostazioniPage() {
       )}
 
       {/* TAB 4: EMAIL & NOTIFICHE */}
+      {inGruppo("orari") && <OrariFestivita incorporata />}
+
       {inGruppo("email") && titoloSezione("email")}
       {inGruppo("email") && (
         <div className="space-y-4">

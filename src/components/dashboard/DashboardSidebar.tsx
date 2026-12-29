@@ -242,7 +242,7 @@ export default function DashboardSidebar() {
               }`}
             >
               <Clock className="w-4 h-4 shrink-0" />
-              <span>Orari & Festività</span>
+              <span>Orari e festività</span>
             </Link>
             <Link
               href="/dashboard/impostazioni"
