@@ -176,17 +176,12 @@ export default function CustomersClient({ initialCustomers, storeName = "Vendoly
       {/* 1. Header Principale */}
       <div className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 uppercase tracking-wider mb-1">
-            <span>👥 CRM & Anagrafica Negozio</span>
-            <span>•</span>
-            <span>Clientela & Preferenze</span>
-          </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <Users className="w-7 h-7 text-emerald-600" />
-            Clienti &amp; Storico Acquisti
+            Clienti
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Gestisci anagrafica acquirenti, numeri WhatsApp, taglie preferite, brand cercati e punti fedeltà.
+            I tuoi clienti, cosa hanno comprato e i loro punti.
           </p>
         </div>
 
@@ -195,7 +190,7 @@ export default function CustomersClient({ initialCustomers, storeName = "Vendoly
           className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-sm rounded-xl shadow-xs shadow-emerald-600/20 transition-all cursor-pointer"
         >
           <UserPlus className="w-4 h-4" />
-          <span>Nuovo Cliente</span>
+          <span>Nuovo cliente</span>
         </button>
       </div>
 
@@ -229,22 +224,22 @@ export default function CustomersClient({ initialCustomers, storeName = "Vendoly
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider">Clienti Registrati</span>
+            <span className="text-xs font-bold uppercase tracking-wider">Clienti</span>
             <Users className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-2xl font-black text-slate-900">{kpiStats.totalCustomers}</div>
-          <p className="text-[11px] text-slate-400 mt-0.5">Anagrafiche attive in rubrica</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">In rubrica</p>
         </div>
 
         <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider">Spesa Cumulativa (LTV)</span>
+            <span className="text-xs font-bold uppercase tracking-wider">Hanno speso</span>
             <ShoppingBag className="w-4 h-4 text-blue-600" />
           </div>
           <div className="text-2xl font-black text-emerald-600">
             {formatCurrency(kpiStats.totalRevenue)}
           </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">Valore totale generato</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">In totale</p>
         </div>
 
         <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
@@ -253,12 +248,12 @@ export default function CustomersClient({ initialCustomers, storeName = "Vendoly
             <Award className="w-4 h-4 text-amber-500" />
           </div>
           <div className="text-2xl font-black text-amber-600">{kpiStats.totalLoyaltyPoints}</div>
-          <p className="text-[11px] text-slate-400 mt-0.5">Saldo attivo fidelizzazione</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">Da usare nei prossimi acquisti</p>
         </div>
 
         <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider">Media Ordini</span>
+            <span className="text-xs font-bold uppercase tracking-wider">Ordini a testa</span>
             <Tag className="w-4 h-4 text-purple-600" />
           </div>
           <div className="text-2xl font-black text-slate-900">{kpiStats.avgOrders}</div>
@@ -310,7 +305,7 @@ export default function CustomersClient({ initialCustomers, storeName = "Vendoly
       ) : (
         <div className="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
           {/* VISTA MOBILE: RIGHE COMPATTE */}
-          <div className="md:hidden divide-y divide-slate-100">
+          <div className="xl:hidden divide-y divide-slate-100">
             {filteredCustomers.map((c) => (
               <div key={c.id} className="p-4 space-y-2.5 hover:bg-slate-50/70 transition-colors">
                 <div className="flex items-start justify-between gap-2">
@@ -402,7 +397,7 @@ export default function CustomersClient({ initialCustomers, storeName = "Vendoly
           </div>
 
           {/* VISTA DESKTOP: TABELLA A RIGHE */}
-          <div className="hidden md:block overflow-x-auto">
+          <div className="hidden xl:block overflow-x-auto">
             <table className="w-full text-left text-sm text-slate-600 border-separate border-spacing-0">
               <thead className="bg-slate-50 text-xs font-semibold text-slate-500 border-b border-slate-200">
                 <tr>
